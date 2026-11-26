@@ -10,6 +10,13 @@ meant to be swappable, and it hid a caller that never said what it rolled
 (no-defaults rule, 2026-11-26). `DiceRoller`, `RandomRoller` and `FakeRoller`
 all change; update calls from `roll_dice(3)` to `roll_dice(3, 6)`.
 
+`RandomRoller(seed)` no longer defaults its seed: `RandomRoller()` and
+`RandomRoller(seed=None)` raise `TypeError`. A caller replaying a fight passes
+the recorded seed; a caller starting one asks for `RandomRoller.fresh()`, which
+draws a new unguessable seed (`secrets`) and reports it as `.seed`, exactly as
+the old default did. Same rule: the default hid whether a caller was replaying
+or starting (Peter, 2026-11-26).
+
 ## 0.1.1 — 2026-09-05
 
 ### Fixed

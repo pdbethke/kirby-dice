@@ -113,25 +113,34 @@ def test_a_roller_reports_the_seed_it_was_given():
     assert RandomRoller(seed=4242).seed == 4242
 
 
-def test_an_unseeded_roller_still_reports_a_real_seed():
-    """The point of the whole exercise. `RandomRoller()` used to draw from OS
-    entropy, so the seed did not exist as a value and no fight could be
-    replayed afterwards. It must now choose a seed it can hand back."""
-    roller = RandomRoller()
-    assert isinstance(roller.seed, int)
+def test_the_seed_is_required():
+    """No default seed (no-defaults rule, Peter 2026-11-26). A caller states
+    a recorded seed, or asks for a fresh one by name."""
+    with pytest.raises(TypeError):
+        RandomRoller()
+    for bad in (None, True, 1.5, "7"):
+        with pytest.raises(TypeError, match="RandomRoller.fresh"):
+            RandomRoller(seed=bad)
 
 
-def test_unseeded_rollers_do_not_all_share_one_seed():
+def test_a_fresh_roller_reports_a_real_seed():
+    """`RandomRoller()` once drew from OS entropy, so the seed did not exist
+    as a value and no fight could be replayed afterwards. A fresh roller
+    chooses a seed it can hand back."""
+    assert isinstance(RandomRoller.fresh().seed, int)
+
+
+def test_fresh_rollers_do_not_all_share_one_seed():
     """Guards the guard: returning a constant would satisfy the test above
     and make every fight in the system roll identically."""
-    seeds = {RandomRoller().seed for _ in range(20)}
+    seeds = {RandomRoller.fresh().seed for _ in range(20)}
     assert len(seeds) == 20
 
 
 def test_a_recorded_seed_replays_the_fight_exactly():
     """The feature, stated as a test: record `.seed` on the event log, and
     the whole sequence can be reproduced from the record alone."""
-    live = RandomRoller()
+    live = RandomRoller.fresh()
     rolled = [live.roll_dice(6, 6) for _ in range(40)]
 
     replay = RandomRoller(seed=live.seed)

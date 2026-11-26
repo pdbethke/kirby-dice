@@ -25,12 +25,13 @@ guard the guards: a loaded die must trip the uniformity assertion, and twenty
 unseeded rollers must not share a seed.
 
 **Every fight can be replayed.** A roller always reports the seed it rolls
-from, including when you did not give it one:
+from. The seed is required: pass the one you are replaying, or ask for a
+fresh one by name:
 
 ```python
 from kirby_dice import RandomRoller
 
-roller = RandomRoller()
+roller = RandomRoller.fresh()
 fight = [roller.roll_dice(3, 6) for _ in range(40)]
 
 # Record roller.seed alongside the fight, and it replays die for die.
@@ -39,8 +40,8 @@ assert [replay.roll_dice(3, 6) for _ in range(40)] == fight
 ```
 
 An unseeded `random.Random()` draws from OS entropy, so the seed never exists
-as a value and a fight cannot be reproduced once fought. `RandomRoller` picks
-its own seed with `secrets.randbits(64)` instead — unguessable, so being
+as a value and a fight cannot be reproduced once fought. `RandomRoller.fresh()`
+picks its seed with `secrets.randbits(64)` instead — unguessable, so being
 recordable does not make the next roll predictable.
 
 ## Usage
@@ -49,7 +50,7 @@ recordable does not make the next roll predictable.
 from kirby_dice import RandomRoller, FakeRoller
 
 RandomRoller(seed=42).roll_dice(3, 6)         # -> [1, 1, 6]
-RandomRoller().roll_dice(2, sides=20)       # any number of sides
+RandomRoller.fresh().roll_dice(2, sides=20)  # any number of sides
 
 FakeRoller([[3, 4, 5]]).roll_dice(3, 6)       # -> [3, 4, 5], for tests
 ```

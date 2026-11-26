@@ -1,4 +1,4 @@
-"""Dice rolling protocol and default RandomRoller.
+"""Dice rolling protocol and RandomRoller.
 
 Based in part on the work of Bill Bame — see this package's ``__init__``
 for the attribution note.
@@ -19,25 +19,40 @@ class DiceRoller(Protocol):
 
 
 class RandomRoller:
-    """Default engine roller using Python's random module.
+    """The engine's roller, on Python's random module.
 
     Always seeded with a REAL number, and always able to hand that number
     back. An unseeded ``random.Random()`` draws from OS entropy, which means
     the seed never exists as a value and a fight can never be replayed once
     it has been fought. Choosing the seed explicitly costs nothing and makes
     every sequence reproducible: record ``roller.seed`` alongside the fight,
-    and ``RandomRoller(seed=<recorded>)`` rolls it again, die for die.
+    and ``RandomRoller(seed=<recorded>)`` rolls it again, die for die. A new
+    fight asks for ``RandomRoller.fresh()``.
 
     That is the difference between asserting the dice were fair and proving
     it. See ``tests/test_dice_fairness.py``.
     """
 
-    def __init__(self, seed: int | None = None) -> None:
-        # secrets, not random: the default seed should be as unguessable as
-        # the OS entropy it replaces. Being recordable must not make it
-        # predictable to a player who would rather know the next roll.
-        self._seed = secrets.randbits(64) if seed is None else seed
+    def __init__(self, seed: int) -> None:
+        # Required, and never a fallback (no-defaults rule, 2026-11-26): a
+        # roller that silently picks its own seed hides a caller that never
+        # decided whether it was replaying a fight or starting one.
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            raise TypeError(
+                f"RandomRoller needs a whole-number seed, not {seed!r}: pass "
+                "the seed you are replaying, or RandomRoller.fresh() for a "
+                "new one")
+        self._seed = seed
         self._rng = random.Random(self._seed)
+
+    @classmethod
+    def fresh(cls) -> "RandomRoller":
+        """A roller on a new, unguessable seed, which it reports like any
+        other (`seed`), so the fight it rolls can still be replayed.
+
+        secrets, not random: being recordable must not make the seed
+        predictable to a player who would rather know the next roll."""
+        return cls(seed=secrets.randbits(64))
 
     @property
     def seed(self) -> int:
