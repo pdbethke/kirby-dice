@@ -65,7 +65,7 @@ def check_imports_clean(dist: Path, version: str) -> None:
         probe = (
             "import kirby_dice;"
             "r = kirby_dice.RandomRoller(seed=1);"
-            "assert r.roll_dice(3) and isinstance(r.seed, int);"
+            "assert r.roll_dice(3, 6) and isinstance(r.seed, int);"
             "assert kirby_dice.RandomRoller().seed is not None"
         )
         res = subprocess.run(

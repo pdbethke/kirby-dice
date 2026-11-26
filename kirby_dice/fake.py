@@ -20,7 +20,7 @@ class FakeRoller:
         self._dice = [list(inner) for inner in dice_results]
         self._dice_idx = 0
 
-    def roll_dice(self, count: int, sides: int = 6) -> list[int]:
+    def roll_dice(self, count: int, sides: int) -> list[int]:
         if self._dice_idx >= len(self._dice):
             raise IndexError("FakeRoller dice pool exhausted")
         result = self._dice[self._dice_idx]

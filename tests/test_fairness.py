@@ -46,7 +46,7 @@ def _chi_square(counts):
 
 @pytest.mark.parametrize("count", [0, 1, 3, 12, 60])
 def test_it_returns_exactly_the_dice_asked_for(count):
-    assert len(RandomRoller(seed=1).roll_dice(count)) == count
+    assert len(RandomRoller(seed=1).roll_dice(count, 6)) == count
 
 
 @pytest.mark.parametrize("sides", [2, 3, 6, 20])
@@ -58,7 +58,7 @@ def test_every_die_lands_in_range(sides):
 
 def test_every_face_of_a_d6_actually_appears():
     """Guards the guard: a roller stuck on one face would pass a range test."""
-    assert set(RandomRoller(seed=3).roll_dice(500)) == {1, 2, 3, 4, 5, 6}
+    assert set(RandomRoller(seed=3).roll_dice(500, 6)) == {1, 2, 3, 4, 5, 6}
 
 
 # ---------------------------------------------------------------------------
@@ -66,7 +66,7 @@ def test_every_face_of_a_d6_actually_appears():
 # ---------------------------------------------------------------------------
 
 def test_a_d6_is_uniform_over_sixty_thousand_rolls():
-    counts = _counts(RandomRoller(seed=4).roll_dice(60_000))
+    counts = _counts(RandomRoller(seed=4).roll_dice(60_000, 6))
     chi2 = _chi_square(counts)
     assert chi2 < CHI2_DF5_P001, f"d6 not uniform: counts={counts}, chi2={chi2:.2f}"
 
@@ -82,7 +82,7 @@ def test_consecutive_rolls_are_independent():
     """Ordered pairs (previous, next) are uniform over all 36 combinations.
     A roller that never repeats a face, or alternates high and low, is in
     range and uniform per-face yet obviously unfair."""
-    rolls = RandomRoller(seed=5).roll_dice(72_000)
+    rolls = RandomRoller(seed=5).roll_dice(72_000, 6)
     pairs = [0] * 36
     for a, b in zip(rolls, rolls[1:]):
         pairs[(a - 1) * 6 + (b - 1)] += 1
@@ -91,7 +91,7 @@ def test_consecutive_rolls_are_independent():
 
 
 def test_the_mean_of_a_d6_is_three_and_a_half():
-    rolls = RandomRoller(seed=6).roll_dice(60_000)
+    rolls = RandomRoller(seed=6).roll_dice(60_000, 6)
     mean = sum(rolls) / len(rolls)
     # Standard error of a d6 mean over 60k rolls is ~0.007; 5 sigma is ~0.035.
     assert math.isclose(mean, 3.5, abs_tol=0.035), f"mean was {mean}"
@@ -102,11 +102,11 @@ def test_the_mean_of_a_d6_is_three_and_a_half():
 # ---------------------------------------------------------------------------
 
 def test_the_same_seed_gives_the_same_sequence():
-    assert RandomRoller(seed=99).roll_dice(50) == RandomRoller(seed=99).roll_dice(50)
+    assert RandomRoller(seed=99).roll_dice(50, 6) == RandomRoller(seed=99).roll_dice(50, 6)
 
 
 def test_different_seeds_give_different_sequences():
-    assert RandomRoller(seed=1).roll_dice(50) != RandomRoller(seed=2).roll_dice(50)
+    assert RandomRoller(seed=1).roll_dice(50, 6) != RandomRoller(seed=2).roll_dice(50, 6)
 
 
 def test_a_roller_reports_the_seed_it_was_given():
@@ -132,7 +132,7 @@ def test_a_recorded_seed_replays_the_fight_exactly():
     """The feature, stated as a test: record `.seed` on the event log, and
     the whole sequence can be reproduced from the record alone."""
     live = RandomRoller()
-    rolled = [live.roll_dice(6) for _ in range(40)]
+    rolled = [live.roll_dice(6, 6) for _ in range(40)]
 
     replay = RandomRoller(seed=live.seed)
-    assert [replay.roll_dice(6) for _ in range(40)] == rolled
+    assert [replay.roll_dice(6, 6) for _ in range(40)] == rolled

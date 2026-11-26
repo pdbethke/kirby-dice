@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — unreleased
+
+### Changed (breaking)
+
+`roll_dice(count, sides)` no longer defaults `sides` to 6: every caller states
+what it is rolling. A default of 6 was one game's value baked into a package
+meant to be swappable, and it hid a caller that never said what it rolled
+(no-defaults rule, 2026-11-26). `DiceRoller`, `RandomRoller` and `FakeRoller`
+all change; update calls from `roll_dice(3)` to `roll_dice(3, 6)`.
+
 ## 0.1.1 — 2026-09-05
 
 ### Fixed

@@ -31,11 +31,11 @@ from, including when you did not give it one:
 from kirby_dice import RandomRoller
 
 roller = RandomRoller()
-fight = [roller.roll_dice(3) for _ in range(40)]
+fight = [roller.roll_dice(3, 6) for _ in range(40)]
 
 # Record roller.seed alongside the fight, and it replays die for die.
 replay = RandomRoller(seed=roller.seed)
-assert [replay.roll_dice(3) for _ in range(40)] == fight
+assert [replay.roll_dice(3, 6) for _ in range(40)] == fight
 ```
 
 An unseeded `random.Random()` draws from OS entropy, so the seed never exists
@@ -48,10 +48,10 @@ recordable does not make the next roll predictable.
 ```python
 from kirby_dice import RandomRoller, FakeRoller
 
-RandomRoller(seed=42).roll_dice(3)          # -> [1, 1, 6]
+RandomRoller(seed=42).roll_dice(3, 6)         # -> [1, 1, 6]
 RandomRoller().roll_dice(2, sides=20)       # any number of sides
 
-FakeRoller([[3, 4, 5]]).roll_dice(3)        # -> [3, 4, 5], for tests
+FakeRoller([[3, 4, 5]]).roll_dice(3, 6)       # -> [3, 4, 5], for tests
 ```
 
 `DiceRoller` is a `Protocol`, so any object with a matching `roll_dice` will

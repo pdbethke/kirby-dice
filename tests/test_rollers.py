@@ -56,7 +56,7 @@ def test_random_roller_accepts_whole_valued_float_count():
     cost engine's characteristic_value() returns float, so e.g.
     PRE 60.0 // 5 = 12.0 dice. Whole-valued float counts must roll."""
     r = RandomRoller(seed=7)
-    result = r.roll_dice(12.0)
+    result = r.roll_dice(12.0, 6)
     assert len(result) == 12
     assert all(1 <= d <= 6 for d in result)
 
@@ -68,4 +68,4 @@ def test_random_roller_rejects_fractional_count():
     import pytest
     r = RandomRoller(seed=7)
     with pytest.raises(ValueError, match="whole number"):
-        r.roll_dice(4.5)
+        r.roll_dice(4.5, 6)

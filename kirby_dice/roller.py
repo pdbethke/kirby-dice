@@ -13,7 +13,7 @@ from typing import Protocol
 class DiceRoller(Protocol):
     """Protocol for dice rolling. Engine accepts any implementation."""
 
-    def roll_dice(self, count: int, sides: int = 6) -> list[int]:
+    def roll_dice(self, count: int, sides: int) -> list[int]:
         """Roll `count` dice with `sides` faces. Returns individual results."""
         ...
 
@@ -44,7 +44,7 @@ class RandomRoller:
         """The seed this roller rolls from. Never None -- see the class doc."""
         return self._seed
 
-    def roll_dice(self, count: int, sides: int = 6) -> list[int]:
+    def roll_dice(self, count: int, sides: int) -> list[int]:
         # Accept whole-valued floats: dice counts computed from canon
         # HDC-imported stats arrive as floats (the cost engine's
         # characteristic_value() returns float, so e.g. PRE 15.0 // 5
